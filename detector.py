@@ -10,7 +10,45 @@ SUSPICIOUS_BRANDS = [
 
 SUSPICIOUS_SUFFIXES = ["tk", "ml", "ga", "cf", "gq", "xyz", "top"]
 
+MAX_URL_LENGTH = 2048
+
 _extract = tldextract.TLDExtract()
+_HOST_PATTERN = re.compile(r"^[a-z0-9-]+(\.[a-z0-9-]+)+$", re.IGNORECASE)
+
+
+def normalise_url(raw):
+    """Clean up a submitted URL, or raise ValueError with a message for the user."""
+    url = (raw or "").strip()
+    if not url:
+        raise ValueError("Please enter a URL.")
+    if len(url) > MAX_URL_LENGTH:
+        raise ValueError("That URL is too long to check.")
+    if any(c.isspace() for c in url):
+        raise ValueError("A URL can't contain spaces.")
+
+    # people often paste links without http://, which urlsplit would read as a path
+    if "://" not in url:
+        url = "http://" + url
+
+    parts = urlsplit(url)
+    if parts.scheme.lower() not in ("http", "https"):
+        raise ValueError("Only http and https links can be checked.")
+    try:
+        host = parts.hostname
+        parts.port
+    except ValueError:
+        raise ValueError("That doesn't look like a valid URL.")
+    if not host or not (_is_ip(host) or _HOST_PATTERN.match(host)):
+        raise ValueError("That doesn't look like a valid URL.")
+    return url
+
+
+def _is_ip(value):
+    try:
+        ipaddress.ip_address(value)
+        return True
+    except ValueError:
+        return False
 
 
 def parse_url(url):
@@ -41,11 +79,7 @@ def check_subdomain(result):
 
 # ip address instead of a domain
 def check_is_ip(result):
-    try:
-        ipaddress.ip_address(result.domain)
-        return True
-    except ValueError:
-        return False
+    return _is_ip(result.domain)
 
 
 def check_hyphens(url):

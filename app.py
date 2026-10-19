@@ -1,6 +1,6 @@
 from flask import Flask, request, render_template
 
-from detector import parse_url, analyse_phishing
+from detector import normalise_url, parse_url, analyse_phishing
 
 app = Flask(__name__)
 
@@ -12,7 +12,12 @@ def home():
 
 @app.route("/submit", methods=["POST"])
 def submit():
-    url = request.form["url"]
+    submitted = request.form.get("url", "")
+    try:
+        url = normalise_url(submitted)
+    except ValueError as error:
+        return render_template("index.html", url=submitted, error=str(error)), 400
+
     result = parse_url(url)
     flags = analyse_phishing(url, result)
 

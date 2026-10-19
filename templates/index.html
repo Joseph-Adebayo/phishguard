@@ -19,7 +19,9 @@
         <button type="submit">Check</button>
     </form>
 
-    {% if url %}
+    {% if error %}
+        <p class="warning">{{ error }}</p>
+    {% elif url %}
         {% if flags %}
             <h3 class="warning">Potentially suspicious URL</h3>
             <ul>
