@@ -1,3 +1,5 @@
+import os
+
 from flask import Flask, request, render_template
 
 from detector import normalise_url, parse_url, analyse_phishing
@@ -25,4 +27,5 @@ def submit():
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    # debug mode exposes an interactive debugger, so it's opt-in for local development only
+    app.run(debug=os.environ.get("FLASK_DEBUG") == "1")
