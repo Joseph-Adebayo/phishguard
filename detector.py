@@ -97,18 +97,30 @@ def check_digit(result):
     return any(re.search(rf"\d{brand}|{brand}\d", host) for brand in SUSPICIOUS_BRANDS)
 
 
+RULES = [
+    (check_brand, "Brand name found in subdomain",
+     "A well-known brand appears before the real domain, e.g. paypal.example.com "
+     "belongs to example.com, not PayPal."),
+    (check_suspicious_suffix, "Suspicious top-level domain",
+     "This ending (.tk, .xyz, .top and others) is cheap or free to register and "
+     "is often used for throwaway scam sites."),
+    (check_subdomain, "Unusually deep subdomain",
+     "Long chains of subdomains can push the real domain out of view, especially "
+     "on mobile screens."),
+    (check_is_ip, "URL uses raw IP address",
+     "Legitimate sites almost always use a domain name. A bare IP address hides "
+     "who owns the site."),
+    (check_hyphens, "Excessive hyphens in URL",
+     "Domains like secure-login-verify-account.com use hyphens to look official."),
+    (check_digit, "Digits mixed with a brand name",
+     "Numbers next to a brand (paypal123, 1amazon) are a common way to make a "
+     "lookalike domain."),
+]
+
+
 def analyse_phishing(result):
-    flags = []
-    if check_brand(result):
-        flags.append("Brand name found in subdomain")
-    if check_suspicious_suffix(result):
-        flags.append("Suspicious top-level domain")
-    if check_subdomain(result):
-        flags.append("Unusually deep subdomain")
-    if check_is_ip(result):
-        flags.append("URL uses raw IP address")
-    if check_hyphens(result):
-        flags.append("Excessive hyphens in URL")
-    if check_digit(result):
-        flags.append("Digits mixed with a brand name")
-    return flags
+    return [
+        {"title": title, "reason": reason}
+        for check, title, reason in RULES
+        if check(result)
+    ]

@@ -10,6 +10,8 @@
         button { padding: 8px 14px; }
         .warning { color: #b91c1c; }
         .safe { color: #15803d; }
+        li { margin-bottom: 0.75rem; }
+        .reason { color: #555; font-size: 0.9rem; }
     </style>
 </head>
 <body>
@@ -26,11 +28,12 @@
             <h3 class="warning">Potentially suspicious URL</h3>
             <ul>
             {% for f in flags %}
-                <li>{{ f }}</li>
+                <li><strong>{{ f.title }}</strong><br><span class="reason">{{ f.reason }}</span></li>
             {% endfor %}
             </ul>
         {% else %}
             <h3 class="safe">No obvious red flags</h3>
+            <p class="reason">PhishGuard only checks for a few known patterns, so this doesn't prove the link is safe.</p>
         {% endif %}
     {% endif %}
 </body>

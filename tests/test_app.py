@@ -20,6 +20,7 @@ def test_suspicious_url_is_flagged(client):
     assert response.status_code == 200
     assert b"Potentially suspicious URL" in response.data
     assert b"Brand name found in subdomain" in response.data
+    assert b"belongs to example.com, not PayPal" in response.data
 
 
 def test_url_without_scheme_is_still_checked(client):
@@ -31,6 +32,7 @@ def test_clean_url_shows_no_red_flags(client):
     response = client.post("/submit", data={"url": "https://www.bbc.co.uk/news"})
     assert response.status_code == 200
     assert b"No obvious red flags" in response.data
+    assert b"doesn't prove the link is safe" in response.data
 
 
 def test_blank_url_shows_error(client):

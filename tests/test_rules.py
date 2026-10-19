@@ -90,3 +90,9 @@ def test_combined_flags_for_obvious_phish():
 
 def test_no_flags_for_ordinary_url():
     assert analyse_phishing(parse_url("https://www.wikipedia.org/wiki/Phishing")) == []
+
+
+def test_flags_include_a_reason():
+    flags = analyse_phishing(parse_url("http://192.168.0.1"))
+    assert flags == [{"title": "URL uses raw IP address", "reason": flags[0]["reason"]}]
+    assert flags[0]["reason"]
