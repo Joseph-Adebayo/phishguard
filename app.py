@@ -19,7 +19,7 @@ def submit():
         return render_template("index.html", url=submitted, error=str(error)), 400
 
     result = parse_url(url)
-    flags = analyse_phishing(url, result)
+    flags = analyse_phishing(result)
 
     return render_template("index.html", url=url, flags=flags)
 

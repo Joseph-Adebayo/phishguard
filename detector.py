@@ -82,15 +82,22 @@ def check_is_ip(result):
     return _is_ip(result.domain)
 
 
-def check_hyphens(url):
-    return url.count("-") >= 3
+def _host(result):
+    return ".".join(part for part in (result.subdomain, result.domain, result.suffix) if part).lower()
 
 
-def check_digit(url):
-    return bool(re.search(r"[0-9]", url)) and any(b in url for b in SUSPICIOUS_BRANDS)
+# only the host is checked: hyphens in a path (e.g. an article slug) are normal
+def check_hyphens(result):
+    return _host(result).count("-") >= 3
 
 
-def analyse_phishing(url, result):
+# digits directly before or after a brand name in the host, e.g. paypal123
+def check_digit(result):
+    host = _host(result)
+    return any(re.search(rf"\d{brand}|{brand}\d", host) for brand in SUSPICIOUS_BRANDS)
+
+
+def analyse_phishing(result):
     flags = []
     if check_brand(result):
         flags.append("Brand name found in subdomain")
@@ -100,8 +107,8 @@ def analyse_phishing(url, result):
         flags.append("Unusually deep subdomain")
     if check_is_ip(result):
         flags.append("URL uses raw IP address")
-    if check_hyphens(url):
+    if check_hyphens(result):
         flags.append("Excessive hyphens in URL")
-    if check_digit(url):
+    if check_digit(result):
         flags.append("Digits mixed with a brand name")
     return flags
