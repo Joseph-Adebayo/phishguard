@@ -2,6 +2,21 @@
 
 A Python and Flask web app that checks a link for signs of phishing and explains each warning it finds.
 
+![PhishGuard flagging a suspicious URL and explaining each warning](docs/screenshots/suspicious.png)
+
+<details>
+<summary>More screenshots</summary>
+
+A link with no red flags:
+
+![PhishGuard showing no red flags for a normal URL](docs/screenshots/clean.png)
+
+Invalid input gets an error message:
+
+![PhishGuard rejecting an invalid URL](docs/screenshots/error.png)
+
+</details>
+
 ## The problem
 
 Phishing links often imitate trusted brands or use misleading domain structures to trick people. I built PhishGuard to explore how common URL patterns can be detected and shown to users in a way that helps them spot the warning signs themselves.
